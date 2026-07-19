@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OSINT Intelligence Suite</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     SIDEBAR NAVIGATION
+═══════════════════════════════════════════════ -->
+<aside class="nav-sidebar">
+  <div class="nav-logo">
+    <div class="logo-icon"><i class="fas fa-globe-americas"></i></div>
+    <div class="logo-text">
+      <span class="logo-title">OSINT</span>
+      <span class="logo-sub">INTELLIGENCE SUITE</span>
+    </div>
+  </div>
+  <nav class="nav-icons">
+    <button class="nav-btn active" title="Dashboard"><i class="fas fa-th-large"></i></button>
+    <button class="nav-btn" title="Perfiles"><i class="fas fa-user-circle"></i></button>
+    <button class="nav-btn" title="Búsqueda Global"><i class="fas fa-globe"></i></button>
+    <button class="nav-btn" title="Buscar"><i class="fas fa-search"></i></button>
+    <button class="nav-btn" title="Ubicaciones"><i class="fas fa-map-marker-alt"></i></button>
+    <button class="nav-btn" title="Documentos"><i class="fas fa-file-alt"></i></button>
+    <button class="nav-btn" title="Escudo"><i class="fas fa-shield-alt"></i></button>
+    <button class="nav-btn" title="Estadísticas"><i class="fas fa-chart-bar"></i></button>
+  </nav>
+  <div class="nav-bottom">
+    <button class="nav-btn" title="Configuración"><i class="fas fa-cog"></i></button>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════════
+     LEFT PANEL - INPUT
+═══════════════════════════════════════════════ -->
+<aside class="input-panel" id="inputPanel">
+  <div class="panel-header">
+    <span>INPUT PANEL</span>
+    <button class="collapse-btn" id="collapsePanel"><i class="fas fa-chevron-left"></i></button>
+  </div>
+
+  <!-- IDENTITY -->
+  <section class="panel-section">
+    <div class="section-header">
+      <i class="fas fa-id-card"></i>
+      <span>IDENTITY INFORMATION</span>
+      <button class="section-toggle"><i class="fas fa-chevron-up"></i></button>
+    </div>
+    <div class="section-body">
+      <div class="form-group">
+        <label>First Name</label>
+        <input type="text" id="firstName" placeholder="e.g. John" />
+      </div>
+      <div class="form-group">
+        <label>Last Name</label>
+        <input type="text" id="lastName" placeholder="e.g. Doe" />
+      </div>
+      <div class="form-group">
+        <label>Additional Info (Optional)</label>
+        <input type="text" id="additionalInfo" placeholder="e.g. Middle Name, Alias, Username" />
+      </div>
+      <div class="form-group">
+        <label>Ciudad / País</label>
+        <input type="text" id="cityCountry" placeholder="e.g. Madrid, España" />
+      </div>
+      <div class="form-group">
+        <label>Puesto de Trabajo</label>
+        <input type="text" id="jobTitle" placeholder="e.g. Software Engineer" />
+      </div>
+      <div class="form-group">
+        <label>Empresa / Organización</label>
+        <input type="text" id="company" placeholder="e.g. Google, Inc." />
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIAL MEDIA -->
+  <section class="panel-section">
+    <div class="section-header">
+      <i class="fas fa-share-alt"></i>
+      <span>SOCIAL MEDIA PROFILES</span>
+      <button class="section-toggle"><i class="fas fa-chevron-up"></i></button>
+    </div>
+    <div class="section-body" id="socialProfiles">
+      <div class="social-entry" data-platform="twitter">
+        <div class="social-icon twitter"><i class="fab fa-twitter"></i><span>Twitter</span></div>
+        <input type="text" placeholder="@username" class="social-input" />
+        <button class="social-verify"><i class="fas fa-check"></i></button>
+        <button class="social-remove"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="social-entry" data-platform="facebook">
+        <div class="social-icon facebook"><i class="fab fa-facebook-f"></i><span>Facebook</span></div>
+        <input type="text" placeholder="facebook.com/..." class="social-input" />
+        <button class="social-verify"><i class="fas fa-check"></i></button>
+        <button class="social-remove"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="social-entry" data-platform="instagram">
+        <div class="social-icon instagram"><i class="fab fa-instagram"></i><span>Instagram</span></div>
+        <input type="text" placeholder="@username" class="social-input" />
+        <button class="social-verify"><i class="fas fa-check"></i></button>
+        <button class="social-remove"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="social-entry" data-platform="linkedin">
+        <div class="social-icon linkedin"><i class="fab fa-linkedin-in"></i><span>LinkedIn</span></div>
+        <input type="text" placeholder="linkedin.com/in/..." class="social-input" />
+        <button class="social-verify"><i class="fas fa-check"></i></button>
+        <button class="social-remove"><i class="fas fa-times"></i></button>
+      </div>
+      <button class="add-platform-btn" id="addPlatformBtn">
+        <i class="fas fa-plus"></i> Add Platform
+      </button>
+    </div>
+  </section>
+
+  <!-- ASOCIACIONES -->
+  <section class="panel-section">
+    <div class="section-header">
+      <i class="fas fa-users"></i>
+      <span>ASOCIACIONES / CONTACTOS</span>
+      <button class="section-toggle"><i class="fas fa-chevron-up"></i></button>
+    </div>
+    <div class="section-body">
+      <div class="form-group">
+        <label>Personas asociadas</label>
+        <textarea id="associations" placeholder="Nombres de personas con las que se relaciona (uno por línea)" rows="3"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- UPLOAD PHOTOS -->
+  <section class="panel-section">
+    <div class="section-header">
+      <i class="fas fa-camera"></i>
+      <span>UPLOAD PHOTOS</span>
+      <button class="section-toggle"><i class="fas fa-chevron-up"></i></button>
+    </div>
+    <div class="section-body">
+      <div class="upload-zone" id="uploadZone">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <p>Drag &amp; Drop files here</p>
+        <span>or click to browse</span>
+        <small>.JPG, .PNG, .WEBP (Max. 10MB)</small>
+        <input type="file" id="photoInput" accept="image/*" multiple hidden />
+      </div>
+      <div class="uploaded-photos" id="uploadedPhotos"></div>
+    </div>
+  </section>
+
+  <!-- START INVESTIGATION -->
+  <div class="start-btn-wrapper">
+    <button class="start-btn" id="startInvestigation">
+      <i class="fas fa-search"></i> START INVESTIGATION
+    </button>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════════════ -->
+<main class="main-content" id="mainContent">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <h1 class="topbar-title">OSINT Intelligence Dashboard</h1>
+    <div class="topbar-right">
+      <div class="status-badge online"><span class="dot"></span> System Status: Online</div>
+      <button class="topbar-btn" title="Notificaciones"><i class="fas fa-bell"></i></button>
+      <button class="topbar-btn" title="Ayuda"><i class="fas fa-question-circle"></i></button>
+      <div class="user-badge"><i class="fas fa-user-circle"></i> Analyst <i class="fas fa-chevron-down"></i></div>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs-nav">
+    <button class="tab-btn active" data-tab="overview">OVERVIEW</button>
+    <button class="tab-btn" data-tab="social">SOCIAL PROFILES</button>
+    <button class="tab-btn" data-tab="locations">LOCATIONS</button>
+    <button class="tab-btn" data-tab="relationships">RELATIONSHIPS</button>
+    <button class="tab-btn" data-tab="timeline">ACTIVITY TIMELINE</button>
+    <button class="tab-btn" data-tab="documents">DOCUMENTS</button>
+    <button class="tab-btn" data-tab="breach">BREACH DATA</button>
+  </nav>
+
+  <!-- LOADING OVERLAY -->
+  <div class="loading-overlay" id="loadingOverlay" style="display:none;">
+    <div class="loader-box">
+      <div class="spinner"></div>
+      <p>Analizando fuentes OSINT...</p>
+      <div class="loader-steps" id="loaderSteps"></div>
+    </div>
+  </div>
+
+  <!-- ─── TAB: OVERVIEW ─── -->
+  <div class="tab-content active" id="tab-overview">
+
+    <!-- HERO ROW -->
+    <div class="hero-row">
+      <div class="hero-profile">
+        <div class="avatar-wrap">
+          <div class="avatar" id="heroAvatar"><i class="fas fa-user"></i></div>
+          <div class="avatar-ring"></div>
+        </div>
+        <div class="hero-info">
+          <h2 id="heroName">—</h2>
+          <p id="heroLocation"><i class="fas fa-map-marker-alt"></i> —</p>
+          <p id="heroAge"><i class="fas fa-birthday-cake"></i> Age Range: —</p>
+          <div class="confidence-wrap">
+            <span>Confidence Score:</span>
+            <div class="confidence-bar"><div class="confidence-fill" id="confidenceFill" style="width:0%"></div></div>
+            <span id="confidenceVal">0%</span>
+          </div>
+        </div>
+        <div class="hero-map" id="heroMap">
+          <div class="map-placeholder"><i class="fas fa-globe-americas"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS ROW -->
+    <div class="stats-row">
+      <!-- Social Media Summary -->
+      <div class="stats-card">
+        <h3 class="card-title">SOCIAL MEDIA SUMMARY</h3>
+        <div class="donut-wrap">
+          <canvas id="socialDonut" width="120" height="120"></canvas>
+          <div class="donut-center" id="socialDonutCenter">0<br><small>Profiles Found</small></div>
+        </div>
+        <div class="legend" id="socialLegend"></div>
+        <a class="card-link" id="goSocial">View All Profiles →</a>
+      </div>
+
+      <!-- Activity Summary -->
+      <div class="stats-card">
+        <h3 class="card-title">ACTIVITY SUMMARY</h3>
+        <ul class="activity-list" id="activityList">
+          <li><i class="fas fa-image"></i> Posts Analyzed <span>—</span></li>
+          <li><i class="fas fa-photo-video"></i> Photos Identified <span>—</span></li>
+          <li><i class="fas fa-user-friends"></i> Connections Found <span>—</span></li>
+          <li><i class="fas fa-map-pin"></i> Locations Detected <span>—</span></li>
+        </ul>
+        <a class="card-link" id="goTimeline">View Timeline →</a>
+      </div>
+
+      <!-- Risk Indicators -->
+      <div class="stats-card">
+        <h3 class="card-title">RISK INDICATORS</h3>
+        <ul class="risk-list" id="riskList">
+          <li><span class="risk-label">Email Exposure</span><span class="risk-badge red">—</span></li>
+          <li><span class="risk-label">Phone Exposure</span><span class="risk-badge orange">—</span></li>
+          <li><span class="risk-label">Address Exposure</span><span class="risk-badge green">—</span></li>
+          <li><span class="risk-label">Financial Exposure</span><span class="risk-badge green">—</span></li>
+          <li><span class="risk-label">Data Breaches</span><span class="risk-badge red">—</span></li>
+        </ul>
+        <a class="card-link" id="goBreaches">View Full Report →</a>
+      </div>
+    </div>
+
+    <!-- SIDE PANELS ROW -->
+    <div class="side-panels-row">
+      <div class="side-card wide">
+        <h3 class="card-title">INFORMACIÓN DETALLADA</h3>
+        <div class="detail-content" id="detailContent">
+          <p class="empty-state"><i class="fas fa-search"></i> Inicia una investigación para ver resultados.</p>
+        </div>
+      </div>
+
+      <div class="side-panels">
+        <!-- Potential Locations -->
+        <div class="side-card">
+          <h3 class="card-title">POTENTIAL LOCATIONS</h3>
+          <ul class="location-list" id="locationList">
+            <li class="empty-small">—</li>
+          </ul>
+          <a class="card-link">View All Locations →</a>
+        </div>
+
+        <!-- Top Associations -->
+        <div class="side-card">
+          <h3 class="card-title">TOP ASSOCIATIONS</h3>
+          <ul class="assoc-list" id="assocList">
+            <li class="empty-small">—</li>
+          </ul>
+          <a class="card-link" id="goRelationships">View All Relationships →</a>
+        </div>
+
+        <!-- Data Sources -->
+        <div class="side-card">
+          <h3 class="card-title">DATA SOURCES</h3>
+          <ul class="sources-list" id="sourcesList">
+            <li><span>Social Media</span><span>—</span></li>
+            <li><span>Public Records</span><span>—</span></li>
+            <li><span>Forums</span><span>—</span></li>
+            <li><span>News / Articles</span><span>—</span></li>
+            <li><span>Other Sources</span><span>—</span></li>
+          </ul>
+          <div class="total-sources">
+            <canvas id="sourcesDonut" width="70" height="70"></canvas>
+            <div class="total-label" id="totalSources">0<br><small>Total Sources</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI ANALYST CHAT -->
+    <div class="chat-panel" id="chatPanel">
+      <div class="chat-header">
+        <div class="chat-icon"><i class="fas fa-brain"></i></div>
+        <div>
+          <h3>OSINT AI ANALYST</h3>
+          <p>Ask specific questions about this subject to uncover deeper insights.</p>
+        </div>
+        <div class="suggested-queries-btn" id="suggestedBtn">
+          SUGGESTED QUERIES <i class="fas fa-chevron-down"></i>
+        </div>
+      </div>
+
+      <div class="suggested-queries" id="suggestedQueries" style="display:none;">
+        <button class="sq-btn">¿Cuáles son las direcciones conocidas de esta persona?</button>
+        <button class="sq-btn">¿Ha estado involucrada en filtraciones de datos?</button>
+        <button class="sq-btn">¿Qué cuentas de redes sociales tiene activas?</button>
+        <button class="sq-btn">¿Con quién se relaciona profesionalmente?</button>
+        <button class="sq-btn">¿Qué artículos o publicaciones mencionan a esta persona?</button>
+        <button class="sq-btn">Resume toda la información encontrada.</button>
+        <button class="sq-btn">Genera un informe de riesgo completo.</button>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg assistant">
+          <div class="msg-avatar"><i class="fas fa-brain"></i></div>
+          <div class="msg-bubble">
+            Hola, soy tu OSINT AI Analyst. Puedo ayudarte a analizar la información recopilada sobre el sujeto de investigación. Inicia una investigación o hazme una pregunta específica.
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Ask a question... (e.g., What are this person's known addresses?)" />
+        <button class="chat-send" id="chatSend"><i class="fas fa-paper-plane"></i></button>
+      </div>
+      <p class="chat-disclaimer">All responses may contain inaccuracies. Verify critical information.</p>
+    </div>
+
+    <!-- PDF EXPORT BUTTON -->
+    <div class="pdf-export-row" id="pdfExportRow" style="display:none;">
+      <button class="pdf-btn" id="generatePDF">
+        <i class="fas fa-file-pdf"></i> Generar Informe PDF
+      </button>
+    </div>
+
+  </div><!-- /tab-overview -->
+
+  <!-- ─── TAB: SOCIAL PROFILES ─── -->
+  <div class="tab-content" id="tab-social">
+    <div class="tab-inner">
+      <h2 class="tab-heading"><i class="fas fa-share-alt"></i> Social Profiles</h2>
+      <div class="profiles-grid" id="profilesGrid">
+        <p class="empty-state"><i class="fas fa-search"></i> Inicia una investigación para ver perfiles.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TAB: LOCATIONS ─── -->
+  <div class="tab-content" id="tab-locations">
+    <div class="tab-inner">
+      <h2 class="tab-heading"><i class="fas fa-map-marker-alt"></i> Locations</h2>
+      <div class="locations-content" id="locationsContent">
+        <p class="empty-state"><i class="fas fa-map"></i> Inicia una investigación para ver ubicaciones.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TAB: RELATIONSHIPS ─── -->
+  <div class="tab-content" id="tab-relationships">
+    <div class="tab-inner">
+      <h2 class="tab-heading"><i class="fas fa-users"></i> Relationships</h2>
+      <div class="relationships-content" id="relationshipsContent">
+        <p class="empty-state"><i class="fas fa-user-friends"></i> Inicia una investigación para ver relaciones.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TAB: TIMELINE ─── -->
+  <div class="tab-content" id="tab-timeline">
+    <div class="tab-inner">
+      <h2 class="tab-heading"><i class="fas fa-clock"></i> Activity Timeline</h2>
+      <div class="timeline-content" id="timelineContent">
+        <p class="empty-state"><i class="fas fa-history"></i> Inicia una investigación para ver la línea de tiempo.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TAB: DOCUMENTS ─── -->
+  <div class="tab-content" id="tab-documents">
+    <div class="tab-inner">
+      <h2 class="tab-heading"><i class="fas fa-file-alt"></i> Documents &amp; Articles</h2>
+      <div class="documents-content" id="documentsContent">
+        <p class="empty-state"><i class="fas fa-folder-open"></i> Inicia una investigación para ver documentos.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TAB: BREACH DATA ─── -->
+  <div class="tab-content" id="tab-breach">
+    <div class="tab-inner">
+      <h2 class="tab-heading"><i class="fas fa-exclamation-triangle"></i> Breach Data</h2>
+      <div class="breach-content" id="breachContent">
+        <p class="empty-state"><i class="fas fa-shield-alt"></i> Inicia una investigación para verificar filtraciones.</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL: Add Platform -->
+<div class="modal-overlay" id="addPlatformModal" style="display:none;">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Social Platform</h3>
+      <button class="modal-close" id="closeModal"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="platform-grid">
+        <button class="platform-option" data-platform="youtube" data-icon="fab fa-youtube" data-color="#FF0000">YouTube</button>
+        <button class="platform-option" data-platform="tiktok" data-icon="fab fa-tiktok" data-color="#010101">TikTok</button>
+        <button class="platform-option" data-platform="reddit" data-icon="fab fa-reddit-alien" data-color="#FF4500">Reddit</button>
+        <button class="platform-option" data-platform="github" data-icon="fab fa-github" data-color="#333">GitHub</button>
+        <button class="platform-option" data-platform="telegram" data-icon="fab fa-telegram" data-color="#0088CC">Telegram</button>
+        <button class="platform-option" data-platform="discord" data-icon="fab fa-discord" data-color="#7289DA">Discord</button>
+        <button class="platform-option" data-platform="snapchat" data-icon="fab fa-snapchat" data-color="#FFFC00">Snapchat</button>
+        <button class="platform-option" data-platform="pinterest" data-icon="fab fa-pinterest" data-color="#E60023">Pinterest</button>
+        <button class="platform-option" data-platform="twitch" data-icon="fab fa-twitch" data-color="#9146FF">Twitch</button>
+        <button class="platform-option" data-platform="mastodon" data-icon="fab fa-mastodon" data-color="#6364FF">Mastodon</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
